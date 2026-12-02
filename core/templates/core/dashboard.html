@@ -1,0 +1,66 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard – CertMinder{% endblock %}
+{% block content %}
+<div class="row spread" style="margin-bottom:18px">
+  <div><h1 style="margin:0">{{ agency.name }}</h1>
+    <span class="muted small">{{ total }} gas certificates tracked{% if agency.arthur_last_sync %} · Arthur synced {{ agency.arthur_last_sync|timesince }} ago{% if mock %} (demo data){% endif %}{% endif %}</span></div>
+  <div class="row">
+    {% if agency.arthur_entity_id %}<form method="post" action="{% url 'arthur_sync' %}">{% csrf_token %}<button class="btn ghost small">Sync Arthur</button></form>{% endif %}
+    <form method="post" action="{% url 'run_now' %}">{% csrf_token %}<button class="btn ghost small" title="Normally runs automatically every morning">Run today's reminders</button></form>
+    <a class="btn small" href="{% url 'property_add' %}">+ Property</a>
+  </div>
+</div>
+
+{% if not total and not no_cert %}
+<div class="card" style="margin-bottom:20px">
+  <h2>Let's get your certificates in</h2>
+  <p class="muted">Connect Arthur Online to import every property and certificate, or upload PDFs and the AI reader will do the rest.</p>
+  <div class="row"><a class="btn" href="{% url 'arthur_connect' %}">Connect Arthur</a><a class="btn ghost" href="{% url 'upload' %}">Upload certificates</a></div>
+</div>
+{% endif %}
+
+<div class="grid g4" style="margin-bottom:20px">
+  <a href="?status=expired" class="card stat expired {% if status_filter == 'expired' %}active{% endif %}"><div class="n">{{ counts.expired }}</div><div class="muted">Expired</div></a>
+  <a href="?status=due" class="card stat due {% if status_filter == 'due' %}active{% endif %}"><div class="n">{{ counts.due }}</div><div class="muted">Due (in window)</div></a>
+  <a href="?status=soon" class="card stat soon {% if status_filter == 'soon' %}active{% endif %}"><div class="n">{{ counts.soon }}</div><div class="muted">Coming up</div></a>
+  <a href="?status=ok" class="card stat ok {% if status_filter == 'ok' %}active{% endif %}"><div class="n">{{ counts.ok }}</div><div class="muted">All good</div></a>
+</div>
+
+{% if review %}<p class="messages"><a href="{% url 'review' %}">{{ review }} certificate{{ review|pluralize }} the AI wasn't sure about – please check →</a></p>{% endif %}
+
+<div class="grid" style="grid-template-columns: minmax(0,2.2fr) minmax(260px,1fr); align-items:start" id="dash-grid">
+  <div class="card" style="padding:0">
+    <div class="row spread" style="padding:16px 20px 4px"><h2 style="margin:0">Gas certificates</h2>{% if status_filter %}<a class="small" href="{% url 'dashboard' %}">Show all</a>{% endif %}</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Property</th><th>Landlord</th><th>Expires</th><th>Status</th><th>Booking</th></tr></thead>
+      <tbody>
+      {% for c, b in rows %}
+        <tr>
+          <td><a href="{{ c.property.get_absolute_url }}">{{ c.property.address_line1 }}</a><br><span class="muted small">{{ c.property.postcode }}</span></td>
+          <td>{{ c.property.landlord.name|default:"–" }}{% if c.property.own_engineer %}<br><span class="muted small">own engineer</span>{% endif %}</td>
+          <td class="num">{{ c.expiry_date|date:"j M Y" }}<br><span class="muted small">{% if c.days_left < 0 %}{{ c.days_left|stringformat:"d"|slice:"1:" }} days ago{% else %}in {{ c.days_left }} day{{ c.days_left|pluralize }}{% endif %}</span></td>
+          <td><span class="pill {{ c.status }}">{{ c.status|capfirst }}</span></td>
+          <td>{% if b %}<span class="pill {{ b.status }}">{{ b.get_status_display }}</span><br><span class="muted small">{{ b.scheduled_date|date:"D j M" }} · {{ b.engineer.name }}</span>{% else %}<span class="muted">–</span>{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="muted">Nothing here.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <h2>Upcoming visits</h2>
+      {% for b in upcoming %}
+        <div style="padding:8px 0;border-bottom:1px solid var(--line)">
+          <strong>{{ b.scheduled_date|date:"D j M" }}</strong> · {{ b.get_slot_display }}<br>
+          <a href="{{ b.certificate.property.get_absolute_url }}">{{ b.certificate.property }}</a><br>
+          <span class="muted small">{{ b.engineer }} · <span class="pill {{ b.status }}">{{ b.get_status_display }}</span></span>
+        </div>
+      {% empty %}<p class="muted">No visits booked yet.</p>{% endfor %}
+    </div>
+    {% if no_cert %}<div class="card"><h2>Missing a gas certificate</h2>
+      {% for p in no_cert|slice:":8" %}<div><a href="{{ p.get_absolute_url }}">{{ p }}</a></div>{% endfor %}
+    </div>{% endif %}
+  </div>
+</div>
+<style>@media (max-width: 860px){ #dash-grid{ grid-template-columns: 1fr !important; } }</style>
+{% endblock %}

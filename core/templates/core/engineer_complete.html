@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block navlinks %}<span class="muted">{{ eng }}</span>{% endblock %}
+{% block content %}
+<div class="narrow card">
+  <p class="small"><a href="{% url 'engineer_portal' eng.portal_token %}">← Your jobs</a></p>
+  <h1>Upload the new certificate</h1>
+  <p class="muted">{{ booking.certificate.property }}</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn">Upload and finish job</button></form>
+</div>
+{% endblock %}

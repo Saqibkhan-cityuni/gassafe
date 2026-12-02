@@ -1,0 +1,10 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="narrow card">
+  <h1>Connect Arthur Online</h1>
+  {% if mock %}<p class="messages"><span>Demo mode: Arthur API credentials aren't set yet, so connecting imports realistic sample properties. Add <code>ARTHUR_CLIENT_ID</code> and <code>ARTHUR_CLIENT_SECRET</code> to switch to the real thing.</span></p>{% endif %}
+  <p class="muted">We only <strong>read</strong> properties, owners and certificate dates. We never change anything in Arthur.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">{% if mock %}Import sample data{% else %}Connect to Arthur{% endif %}</button></form>
+  {% if agency.arthur_last_sync %}<p class="small muted">Last synced {{ agency.arthur_last_sync|timesince }} ago.</p>{% endif %}
+</div>
+{% endblock %}

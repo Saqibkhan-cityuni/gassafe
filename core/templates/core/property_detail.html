@@ -1,0 +1,42 @@
+{% extends "core/base.html" %}
+{% block content %}
+<p class="small"><a href="{% url 'dashboard' %}">← Dashboard</a></p>
+<h1>{{ prop.address_line1 }}</h1>
+<p class="muted">{% if prop.address_line2 %}{{ prop.address_line2 }}, {% endif %}{{ prop.town }} {{ prop.postcode }}
+  · Landlord: {{ prop.landlord.name|default:"not set" }}{% if prop.landlord.phone %} ({{ prop.landlord.phone }}){% endif %}
+  · Source: {{ prop.get_source_display }}</p>
+
+<div class="grid g2" style="align-items:start">
+  <div class="stack">
+    <div class="card" style="padding:0"><h2 style="padding:16px 20px 0">Certificates</h2>
+      <div class="table-wrap"><table><thead><tr><th>Type</th><th>Expires</th><th>Status</th><th>File</th></tr></thead><tbody>
+      {% for c in certs %}<tr>
+        <td>{{ c.get_cert_type_display }}{% if c.needs_review %} <span class="pill due">check</span>{% endif %}</td>
+        <td class="num">{{ c.expiry_date|date:"j M Y" }}</td>
+        <td><span class="pill {{ c.status }}">{{ c.status|capfirst }}</span></td>
+        <td>{% if c.file %}<a href="{{ c.file.url }}">PDF</a>{% else %}–{% endif %}</td>
+      </tr>{% empty %}<tr><td colspan="4" class="muted">No certificates yet.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    <div class="card" style="padding:0"><h2 style="padding:16px 20px 0">Bookings</h2>
+      <div class="table-wrap"><table><tbody>
+      {% for b in bookings %}<tr><td class="num">{{ b.scheduled_date|date:"D j M Y" }}</td><td>{{ b.engineer }}</td><td><span class="pill {{ b.status }}">{{ b.get_status_display }}</span></td><td class="num">{{ b.price_display }}</td></tr>
+      {% empty %}<tr><td class="muted">None yet.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </div>
+    <div class="card"><h2>Messages sent</h2>
+      {% for r in reminders %}<p class="small"><strong>{{ r.sent_at|date:"j M H:i" }}</strong> · {{ r.get_kind_display }} · {{ r.channel }} to {{ r.recipient }}</p>
+      {% empty %}<p class="muted">None yet.</p>{% endfor %}
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card"><h2>Landlord's own engineer</h2>
+      <form method="post">{% csrf_token %}{{ own_form.as_p }}<button class="btn small" name="save_own" value="1">Save</button></form>
+      <p class="muted small">When ticked we still track and remind, but don't book our engineers.</p>
+    </div>
+    <div class="card"><h2>Add a certificate</h2>
+      <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ cert_form.as_p }}<button class="btn small" name="add_cert" value="1">Add</button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}

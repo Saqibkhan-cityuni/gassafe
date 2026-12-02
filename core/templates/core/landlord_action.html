@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+{% block navlinks %}{% endblock %}
+{% block content %}
+<div class="narrow card">
+  <h1 style="font-size:1.6rem">{{ prop.address_line1 }}, {{ prop.postcode }}</h1>
+  <p>Gas safety certificate expires <strong>{{ cert.expiry_date|date:"j F Y" }}</strong>.</p>
+  {% if action.used_at %}
+    {% if action.choice == "own" %}<p>Got it, you're using your own engineer. We'll keep reminding you so the date isn't missed.</p>
+    {% else %}<p>Great, we'll book a Gas Safe engineer{% if booking %}: provisionally <strong>{{ booking.scheduled_date|date:"l j F" }}</strong>, {{ booking.get_slot_display }}{% endif %}. We'll text you once it's confirmed.</p>{% endif %}
+  {% else %}
+    <form method="post">{% csrf_token %}
+      <button class="btn big" name="choice" value="book" style="width:100%;justify-content:center;margin-bottom:10px">Book it for me (£{{ price|floatformat:0 }})</button>
+    </form>
+    <form method="post" style="margin-top:18px">{% csrf_token %}
+      <p><label for="ee">I use my own engineer. Their email (optional, we'll remind them too)</label><input id="ee" type="email" name="engineer_email"></p>
+      <button class="btn ghost" name="choice" value="own" style="width:100%;justify-content:center">I'll use my own engineer</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

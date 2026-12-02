@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block title %}Upload certificates – CertMinder{% endblock %}
+{% block content %}
+<h1>Upload certificates</h1>
+<p class="muted">Select as many gas, electrical or EPC certificates as you like: PDFs or phone photos. The AI reader pulls out the address and dates, then matches each one to a property (or creates it).</p>
+<div class="card" style="margin:18px 0">
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="btn">Read certificates</button></form>
+</div>
+{% if results %}
+<div class="card" style="padding:0"><div class="table-wrap"><table>
+  <thead><tr><th>File</th><th>Result</th><th>Property</th><th>Expiry</th><th>Confidence</th></tr></thead><tbody>
+  {% for r in results %}<tr>
+    <td>{{ r.name }}</td>
+    <td>{% if r.ok %}<span class="pill ok">Imported</span>{% if r.created %} <span class="muted small">new property</span>{% endif %}{% else %}<span class="pill expired">Couldn't read</span>{% endif %}
+        {% for w in r.ex.warnings %}<br><span class="muted small">{{ w }}</span>{% endfor %}</td>
+    <td>{% if r.prop %}<a href="{{ r.prop.get_absolute_url }}">{{ r.prop }}</a>{% else %}{{ r.ex.postcode|default:"–" }}{% endif %}</td>
+    <td class="num">{{ r.ex.expiry_date|date:"j M Y"|default:"–" }}</td>
+    <td class="num">{{ r.ex.confidence|floatformat:2 }} <span class="muted small">({{ r.ex.method }})</span></td>
+  </tr>{% endfor %}
+</tbody></table></div></div>
+{% endif %}
+{% endblock %}

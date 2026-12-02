@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="hero">
+  <div>
+    <div class="eyebrow">For letting agents &amp; landlords</div>
+    <h1>Gas safety certificates that renew themselves.</h1>
+    <p class="lead">Connect your property software once. We read every certificate, remind landlords before the deadline,
+      and book a local Gas Safe engineer inside the two-month window, so nobody loses a day of cover.</p>
+    <div class="row" style="margin-top:22px">
+      <a class="btn big" href="{% url 'signup' %}">Start free</a>
+      <a class="btn ghost big" href="#how">See how it works</a>
+    </div>
+    <p class="muted small" style="margin-top:14px">Free for agents. Landlords pay a fixed £{{ price|floatformat:0 }} per check, all in.</p>
+  </div>
+  <div class="phone" aria-hidden="true"><div class="screen">
+    <div class="bubble">Hi Sarah, gas safety cert for 14 Beech Rd M21 expires 3 Mar. We'll book a Gas Safe engineer from 2 Jan (£{{ price|floatformat:0 }}). Change or opt out: certminder.co/l/x7Q…</div>
+    <div class="bubble">✅ Booked: Dan from Morris Heating, Tue 9 Jan, 8am–12pm.</div>
+    <div class="bubble">Done: new certificate issued. Next due 3 Mar 2028. PDF sent to your agent.</div>
+  </div></div>
+</div>
+
+<section id="how">
+  <h2>How it works</h2>
+  <div class="grid g4 steps">
+    <div class="card"><strong>Connect</strong><p class="muted">Link Arthur Online in one click, or drop in a folder of old certificate PDFs.</p></div>
+    <div class="card"><strong>AI reads them</strong><p class="muted">Address, postcode, inspection and expiry dates are pulled out automatically, even from photos.</p></div>
+    <div class="card"><strong>We book</strong><p class="muted">60 days out, the nearest available Gas Safe engineer is booked. Landlords can opt out with one tap.</p></div>
+    <div class="card"><strong>Certificate back</strong><p class="muted">The engineer uploads the new CP12, the date resets, and everyone gets a copy.</p></div>
+  </div>
+</section>
+
+<section class="grid g2">
+  <div class="card"><h2>Already have an engineer?</h2><p class="muted">No problem. We'll keep tracking the date and remind your engineer too. You stay compliant either way.</p></div>
+  <div class="card"><h2>You keep your anniversary date</h2><p class="muted">Since 2018, checks done in the two months before expiry keep the original date. We always book inside that window.</p></div>
+</section>
+
+<section class="band row spread">
+  <div><h2 style="font-size:1.5rem">Are you a Gas Safe engineer?</h2><p style="margin:0;opacity:.9">Get steady, pre-booked landlord jobs in your area. No marketing, no chasing.</p></div>
+  <a class="btn big" href="{% url 'engineer_signup' %}">Join as an engineer</a>
+</section>
+{% endblock %}

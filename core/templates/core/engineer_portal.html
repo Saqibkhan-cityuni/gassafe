@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block navlinks %}<span class="muted">{{ eng }}</span>{% endblock %}
+{% block content %}
+<h1>Your jobs</h1>
+<p class="muted">Earned so far through CertMinder: £{{ earned|floatformat:2 }}</p>
+{% for b in jobs %}
+<div class="card" style="margin-bottom:12px">
+  <div class="row spread">
+    <div><strong>{{ b.scheduled_date|date:"l j F" }}</strong> · {{ b.get_slot_display }} <span class="pill {{ b.status }}">{{ b.get_status_display }}</span><br>
+      {{ b.certificate.property.address_line1 }}, {{ b.certificate.property.town }} {{ b.certificate.property.postcode }}<br>
+      <span class="muted small">Current cert expires {{ b.certificate.expiry_date|date:"j M Y" }}{% if b.certificate.property.tenant_phone %} · Tenant {{ b.certificate.property.tenant_name }} {{ b.certificate.property.tenant_phone }}{% endif %} · Pays £{% widthratio b.price_pence 100 1 %}</span></div>
+    <div class="row">
+      {% if b.status == "offered" %}
+        <form method="post">{% csrf_token %}<input type="hidden" name="booking" value="{{ b.id }}"><button class="btn" name="action" value="accept">Accept</button></form>
+      {% else %}
+        <a class="btn" href="{% url 'engineer_complete' eng.portal_token b.id %}">Upload certificate</a>
+      {% endif %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="booking" value="{{ b.id }}"><button class="btn danger" name="action" value="decline">Can't do it</button></form>
+    </div>
+  </div>
+</div>
+{% empty %}<div class="card"><p class="muted">No jobs right now. We'll text you when one comes in.</p></div>{% endfor %}
+{% if done %}<h2 style="margin-top:28px">Recently completed</h2>
+{% for b in done %}<p class="small">{{ b.scheduled_date|date:"j M" }} · {{ b.certificate.property }}</p>{% endfor %}{% endif %}
+{% endblock %}

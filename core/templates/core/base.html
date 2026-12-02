@@ -1,0 +1,38 @@
+{% load static %}<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}CertMinder – never miss a gas safety certificate{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="{% url 'home' %}"><span class="logo-mark"></span>CertMinder</a>
+  <div class="nav-links">
+  {% block navlinks %}
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">Dashboard</a>
+      <a href="{% url 'upload' %}">Upload</a>
+      <a href="{% url 'arthur_connect' %}" class="hide-sm">Arthur</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="linkbtn">Log out</button></form>
+    {% else %}
+      <a href="{% url 'engineer_signup' %}" class="hide-sm">For engineers</a>
+      <a href="{% url 'login' %}">Log in</a>
+      <a class="btn small" href="{% url 'signup' %}">Start free</a>
+    {% endif %}
+  {% endblock %}
+  </div>
+</div></nav>
+<main><div class="wrap">
+  {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</div></main>
+<footer><div class="wrap row spread">
+  <span>© CertMinder. Gas checks carried out by independent Gas Safe registered engineers.</span>
+  <a href="{% url 'engineer_signup' %}">Become a partner engineer</a>
+</div></footer>
+</body>
+</html>

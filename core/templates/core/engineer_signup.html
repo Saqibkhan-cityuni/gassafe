@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}Join as a Gas Safe engineer – CertMinder{% endblock %}
+{% block content %}
+<div class="narrow card">
+  <h1>Get pre-booked landlord jobs</h1>
+  <p class="muted">We send you gas safety checks in the postcodes you choose, at the price you set. Accept or decline from a text. We check your Gas Safe registration before switching you on.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn">Apply</button></form>
+</div>
+{% endblock %}

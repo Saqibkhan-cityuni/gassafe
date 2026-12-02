@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h1>Check these certificates</h1>
+<p class="muted">The AI reader wasn't fully sure about these. Confirm or correct the expiry date.</p>
+{% for c in certs %}
+<form method="post" class="card row spread" style="margin-bottom:10px">{% csrf_token %}
+  <input type="hidden" name="id" value="{{ c.id }}">
+  <div><strong>{{ c.property }}</strong><br><span class="muted small">{{ c.get_cert_type_display }} · confidence {{ c.extraction_confidence|floatformat:2 }}{% if c.file %} · <a href="{{ c.file.url }}" target="_blank">open file</a>{% endif %}</span></div>
+  <div class="row"><input type="date" name="expiry_date" value="{{ c.expiry_date|date:'Y-m-d' }}" style="width:auto"><button class="btn small">Confirm</button></div>
+</form>
+{% empty %}<p>All checked. 👍</p>{% endfor %}
+{% endblock %}
